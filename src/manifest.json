@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "example-plugin",
+  "kind": "expand",
+  "type": "FaceDetect",
+  "name": "示例插件",
+  "version": "1.0.0",
+  "author": "Lumichera",
+  "homepage": "https://github.com/Lumichera/example-plugin",
+  "description": "Registry 管线试点示例插件：仅实现健康检查端点，不提供实际 AI 能力。type 为现行受支持类型中的占位值，切勿装到生产 服务端 上当真人脸服务使用。",
+  "icon": "icon.png",
+  "protocol_version": "1",
+  "mode": "managed",
+  "health": {
+    "path": "/model/status",
+    "interval_sec": 15,
+    "timeout_sec": 5,
+    "ready_timeout_sec": 30
+  },
+  "runtime": {
+    "command": "python3",
+    "args": ["server.py", "--host", "127.0.0.1", "--port", "${PORT}", "--token", "${TOKEN}"],
+    "workdir": ".",
+    "env": { "PYTHONUNBUFFERED": "1" },
+    "auto_start": true
+  }
+}
