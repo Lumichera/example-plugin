@@ -1,0 +1,38 @@
+name: Release
+
+# 以 Git 标签触发构建（运维方案）：tag v1.0.0 对应包内版本 1.0.0。
+# 构建 Maizer ZIP 与 release-assets.json，一起作为 Release 附件发布。
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches manifest version
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('src/manifest.json'))['version'])")
+          if [ "v$VERSION" != "${{ github.ref_name }}" ]; then
+            echo "::error::tag ${{ github.ref_name }} 与 manifest.version $VERSION 不一致"
+            exit 1
+          fi
+          case "$VERSION" in *+*) echo "::error::版本含 +build，拒绝发布"; exit 1;; esac
+
+      - name: Build ZIP and release-assets.json
+        run: bash scripts/build.sh
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/release-assets.json
+          prerelease: ${{ contains(github.ref_name, '-') }}
